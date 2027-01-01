@@ -91,6 +91,7 @@ export async function updateDocument(
   userId: string,
   id: string,
   changes: { title?: unknown; content?: unknown; version: unknown },
+  keepVersion = false, // Always record the replaced text, e.g. before a restore.
 ) {
   const current = await getDocument(userId, id);
   if (current.role === 'viewer') throw new AppError(403, 'You have view-only access');
@@ -100,12 +101,27 @@ export async function updateDocument(
   const content = changes.content === undefined ? null : JSON.stringify(validateContent(changes.content));
 
   const [row] = await query<{ version: number }>(
-    `UPDATE documents
-     SET title = COALESCE($3, title), content = COALESCE($4::jsonb, content),
-         version = version + 1, updated_at = now()
-     WHERE id = $1 AND version = $2
-     RETURNING version`,
-    [id, changes.version, title, content],
+    `WITH old AS (
+       SELECT id, title, content, owner_id, updated_by, updated_at FROM documents WHERE id = $1 AND version = $2
+     ), saved AS (
+       UPDATE documents
+       SET title = COALESCE($3, title), content = COALESCE($4::jsonb, content),
+           version = version + 1, updated_at = now(), updated_by = $5
+       WHERE id = $1 AND version = $2
+       RETURNING version
+     ), history AS (
+       -- Keep what is being replaced: when another person takes over, or at most once a minute.
+       INSERT INTO versions (document_id, title, content, author_id, saved_at)
+       SELECT old.id, old.title, old.content, COALESCE(old.updated_by, old.owner_id), old.updated_at
+       FROM old, saved
+       WHERE $6::boolean
+          OR COALESCE(old.updated_by, old.owner_id) <> $5
+          OR NOT EXISTS (
+               SELECT 1 FROM versions v
+               WHERE v.document_id = old.id AND v.created_at > now() - interval '1 minute')
+     )
+     SELECT version FROM saved`,
+    [id, changes.version, title, content, userId, keepVersion],
   );
   if (!row) throw new AppError(409, 'Someone else saved a newer version of this document');
   return { version: row.version };

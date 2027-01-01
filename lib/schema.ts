@@ -20,6 +20,32 @@ CREATE TABLE IF NOT EXISTS shares (
   role        text NOT NULL CHECK (role IN ('viewer', 'editor')),
   PRIMARY KEY (document_id, user_id)
 );
+ALTER TABLE documents ADD COLUMN IF NOT EXISTS updated_by text;
+CREATE TABLE IF NOT EXISTS versions (
+  id          serial PRIMARY KEY,
+  document_id uuid NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+  title       text NOT NULL,
+  content     jsonb NOT NULL,
+  author_id   text NOT NULL REFERENCES users(id),
+  saved_at    timestamptz NOT NULL,
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS comments (
+  id          serial PRIMARY KEY,
+  document_id uuid NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+  author_id   text NOT NULL REFERENCES users(id),
+  quote       text NOT NULL DEFAULT '',
+  body        text NOT NULL,
+  resolved    boolean NOT NULL DEFAULT false,
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS presence (
+  document_id uuid NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+  user_id     text NOT NULL REFERENCES users(id),
+  editing     boolean NOT NULL DEFAULT false,
+  seen_at     timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (document_id, user_id)
+);
 `;
 
 export const SEED_USERS = [

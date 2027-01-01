@@ -13,6 +13,6 @@
 
 ## Status
 
-Complete: document editing, file import, sharing, persistence, tests.
+Complete: document editing, file import, sharing, persistence, tests. Optional stretch: presence indicators, comments, version history, Markdown and PDF export, viewer and editor roles.
 
-Incomplete or simplified: sign-in is mocked; no real-time co-editing; import drops images, links and tables. Next steps are listed in `README.md`.
+Incomplete or simplified: sign-in is mocked; no real-time co-editing or suggestion mode; import drops images, links and tables. Next steps are listed in `README.md`.

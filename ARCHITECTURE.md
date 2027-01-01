@@ -2,7 +2,7 @@
 
 ## Priorities
 
-The brief rewards depth over breadth. The order was: an editor that never loses work, sharing rules that are enforced on the server, then file import. Real-time co-editing, comments and version history were left out on purpose.
+The brief rewards depth over breadth. The order was: an editor that never loses work, sharing rules that are enforced on the server, then file import. Comments, version history and presence were added after the core was complete and deployed. Real-time co-editing was left out on purpose.
 
 ## Stack
 
@@ -21,7 +21,7 @@ The brief rewards depth over breadth. The order was: an editor that never loses 
 
 ## Data model
 
-Three tables: `users`, `documents` (content as `jsonb`, with a `version` number) and `shares` (document, user, role). Ownership is `documents.owner_id`.
+Six tables: `users`, `documents` (content as `jsonb`, with a `version` number), `shares` (document, user, role), `versions`, `comments` and `presence`. Ownership is `documents.owner_id`.
 
 ## Decisions
 
@@ -29,6 +29,9 @@ Three tables: `users`, `documents` (content as `jsonb`, with a `version` number)
 - **Access is checked in the query.** One query returns a document only to its owner or a user it is shared with. Missing and forbidden both answer 404, so ids cannot be probed.
 - **Optimistic concurrency.** A save carries the version it started from. If that is stale the server answers 409 and the user chooses which text to keep. This is much smaller than real-time merging and prevents silent loss.
 - **Autosave sends one request at a time**, after 800 ms of inactivity, so each save builds on the previous one. Ctrl+S saves at once.
+- **History is written in the same statement as the save**, so a save cannot succeed and lose the text it replaced. Restoring is an ordinary save, which keeps the replaced text.
+- **Presence and comments are polled** every 5 seconds. Serverless hosting does not hold sockets open, and this needs no extra service.
+- **Comments store the quoted text** rather than a position in the document. It is simple and survives edits, but does not highlight the passage.
 - **Imports go through the editor schema**, so scripts and unsupported markup are dropped.
 
 ## Trade-offs

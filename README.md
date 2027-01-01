@@ -28,7 +28,10 @@ There is no password. Pick a test user on the first screen.
 - Import `.txt`, `.md` and `.docx` (UTF-8 text, up to 2 MB) as a new document
 - Sharing by email with **viewer** or **editor** role, enforced on the server
 - Warning when someone else saved first, so work is not silently overwritten
-- Export to Markdown
+- Export to Markdown, or PDF through the browser's print dialog
+- Comments with quoted text, resolve and delete
+- Version history with preview and restore
+- Live presence: who else has the document open and who is editing
 - Search, filters, grid or list view, drag-and-drop import
 - Document outline and word count
 - Responsive layout for phones, tablets and desktops
@@ -59,11 +62,13 @@ npm run build
 - Import drops images, links and tables. Embedded images are not supported.
 - A document is limited to 1 MB of content.
 - Markdown has no underline, so export writes it as `<u>` tags.
+- Presence and new comments are polled every 5 seconds, so they appear with a short delay.
+- History keeps a copy when another person takes over, and at most once a minute while one person types. The list shows the latest 50.
 
 ## Next, with another 2-4 hours
 
 1. Real sign-in (for example Auth.js) in place of the user picker
-2. Version history, so an overwritten version can be restored
-3. Links, tables and images, including on import
-4. Browser end-to-end tests for the editor and sharing flows
-5. Live presence, then real-time co-editing
+2. Real-time co-editing, so two people can type at once
+3. Comments anchored to the text, replies and a suggestion mode
+4. Links, tables and images, including on import
+5. Browser end-to-end tests for the editor and sharing flows

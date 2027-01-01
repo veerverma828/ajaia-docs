@@ -19,7 +19,7 @@ export default async function DocumentPage({ params }: Params) {
     <>
       <Header user={user} />
       {document ? (
-        <DocumentEditor key={`${user.id}:${document.id}`} document={document} />
+        <DocumentEditor key={`${user.id}:${document.id}`} document={document} userId={user.id} />
       ) : (
         <main className="message">
           <h1>Document not found</h1>

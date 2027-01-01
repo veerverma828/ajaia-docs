@@ -14,7 +14,7 @@ Claude Code (Claude Sonnet 5.6) in the Claude desktop app, for planning, code, t
 
 - Asked for stack and database alternatives before starting, including Supabase
 - Chose hosted Neon Postgres so the live link keeps data without manual upkeep
-- Kept the scope to the brief, with a few small additions: roles, conflict warning, Markdown export
+- Built the core first. After it was live, asked for every optional stretch item in the brief: presence, comments, version history, PDF export
 
 ## What was changed or rejected
 
@@ -26,7 +26,7 @@ Claude Code (Claude Sonnet 5.6) in the Claude desktop app, for planning, code, t
 
 ## How correctness was verified
 
-- Automated tests for access rules, stale saves, input validation, and import and export of `.md`, `.txt` and `.docx`
+- Automated tests for access rules, history, comments, presence, stale saves, input validation, and import and export of `.md`, `.txt` and `.docx`
 - TypeScript check and production build
-- Browser check of sign-in, editing, autosave, the conflict warning and viewer mode
+- Browser check of sign-in, editing, autosave, the conflict warning, viewer mode, comments, version restore and presence, at desktop and phone widths
 - Direct requests against the running server for import and export
