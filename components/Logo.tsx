@@ -1,7 +1,7 @@
 /** Ajaia Docs mark: a page with a folded corner that carries an "A". */
 export function Logo({ size = 34, inverse = false }: { size?: number; inverse?: boolean }) {
-  const page = inverse ? '#c9f26b' : '#0e3b31';
-  const ink = inverse ? '#0e3b31' : '#c9f26b';
+  const page = inverse ? '#e0e7ff' : '#4f46e5';
+  const ink = inverse ? '#4f46e5' : '#e0e7ff';
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
       <path d="M7 2h13l10 10v13a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5z" fill={page} />
