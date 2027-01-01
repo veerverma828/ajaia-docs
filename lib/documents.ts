@@ -5,7 +5,7 @@ import { AppError } from './errors';
 
 export type Role = 'owner' | 'editor' | 'viewer';
 export type User = { id: string; name: string; email: string };
-export type DocumentSummary = { id: string; title: string; role: Role; ownerName: string; updatedAt: string };
+export type DocumentSummary = { id: string; title: string; role: Role; ownerName: string; updatedAt: string; preview: string };
 export type DocumentDetail = DocumentSummary & { content: JSONContent; version: number };
 export type Share = { userId: string; name: string; email: string; role: 'editor' | 'viewer' };
 
@@ -36,7 +36,23 @@ const summary = (row: Row): DocumentSummary => ({
   role: row.role,
   ownerName: row.owner_name,
   updatedAt: new Date(row.updated_at).toISOString(),
+  preview: previewText(row.content),
 });
+
+/** First lines of a document as plain text, for the dashboard cards. */
+function previewText(node: JSONContent): string {
+  const lines: string[] = [];
+  const text = (n: JSONContent): string => n.text ?? (n.content ?? []).map(text).join('');
+  const walk = (n: JSONContent) => {
+    if (lines.join('\n').length > 220) return;
+    if (n.type === 'paragraph' || n.type === 'heading' || n.type === 'codeBlock') {
+      const line = text(n).trim();
+      if (line) lines.push(line);
+    } else n.content?.forEach(walk);
+  };
+  walk(node);
+  return lines.join('\n').slice(0, 220);
+}
 
 export async function listUsers(): Promise<User[]> {
   return query<User>('SELECT id, name, email FROM users ORDER BY name');

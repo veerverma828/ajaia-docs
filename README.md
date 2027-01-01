@@ -29,6 +29,9 @@ There is no password. Pick a test user on the first screen.
 - Sharing by email with **viewer** or **editor** role, enforced on the server
 - Warning when someone else saved first, so work is not silently overwritten
 - Export to Markdown
+- Search, filters, grid or list view, drag-and-drop import
+- Document outline and word count
+- Responsive layout for phones, tablets and desktops
 
 ## Run locally
 

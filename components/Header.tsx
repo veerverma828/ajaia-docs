@@ -2,6 +2,9 @@
 import Link from 'next/link';
 import type { User } from '@/lib/documents';
 import { api } from './api';
+import { Avatar } from './Avatar';
+import { Icon } from './Icon';
+import { Brand } from './Logo';
 
 export function Header({ user }: { user: User }) {
   async function switchUser() {
@@ -10,10 +13,16 @@ export function Header({ user }: { user: User }) {
   }
   return (
     <header className="header">
-      <Link href="/" className="brand">Ajaia Docs</Link>
-      <div>
-        <span>{user.name}</span>
-        <button onClick={switchUser}>Switch user</button>
+      <Link href="/" className="home" aria-label="Ajaia Docs home">
+        <Brand />
+      </Link>
+      <div className="account">
+        <Avatar name={user.name} />
+        <div className="who">
+          <strong>{user.name}</strong>
+          <span>{user.email}</span>
+        </div>
+        <button className="ghost" onClick={switchUser}><Icon name="logout" /> Switch user</button>
       </div>
     </header>
   );

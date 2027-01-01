@@ -21,10 +21,10 @@ export default async function DocumentPage({ params }: Params) {
       {document ? (
         <DocumentEditor key={`${user.id}:${document.id}`} document={document} />
       ) : (
-        <main className="page">
-          <h2>Document not found</h2>
+        <main className="message">
+          <h1>Document not found</h1>
           <p>It does not exist, or {user.name} does not have access.</p>
-          <Link href="/">Back to documents</Link>
+          <Link href="/" className="button">Back to documents</Link>
         </main>
       )}
     </>

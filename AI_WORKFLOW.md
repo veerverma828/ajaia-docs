@@ -22,6 +22,7 @@ Claude Code (Claude Sonnet 5.6) in the Claude desktop app, for planning, code, t
 - The first editor design could show a cached old copy after using Back and then report a false conflict. It was changed to check the server version on open
 - Real-time co-editing, SQLite (not persistent on Vercel) and Supabase (free projects pause when idle) were rejected
 - Link support was turned off rather than shipped without URL safety checks
+- The first interface looked basic and generic, so I asked for a redesign: card dashboard with search and filters, document outline, and clearer save status
 
 ## How correctness was verified
 

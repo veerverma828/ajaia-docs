@@ -1,10 +1,13 @@
 'use client';
 import { EditorContent, useEditor } from '@tiptap/react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import type { DocumentDetail } from '@/lib/documents';
 import { extensions } from '@/lib/extensions';
 import { api } from './api';
+import { Icon } from './Icon';
+import { Outline, WordCount } from './Outline';
 import { ShareDialog } from './ShareDialog';
 import { Toolbar } from './Toolbar';
 import { useAutosave, type SaveState } from './useAutosave';
@@ -22,6 +25,7 @@ export function DocumentEditor({ document }: { document: DocumentDetail }) {
   const canEdit = document.role !== 'viewer';
   const [title, setTitle] = useState(document.title);
   const [sharing, setSharing] = useState(false);
+  const [outlineOpen, setOutlineOpen] = useState(false); // Small screens only.
   const [failure, setFailure] = useState('');
   const { state, error, change, flush, overwrite, adopt } = useAutosave(document.id, document.version);
 
@@ -68,47 +72,68 @@ export function DocumentEditor({ document }: { document: DocumentDetail }) {
   }
 
   return (
-    <main className="page">
-      <div className="titlebar">
-        <input
-          className="title"
-          aria-label="Document title"
-          value={title}
-          maxLength={200}
-          readOnly={!canEdit}
-          onChange={(e) => rename(e.target.value)}
-          onBlur={() => !title.trim() && setTitle('Untitled document') /* never leave it blank */}
-        />
-        <span className={`status ${state}`} role="status">{canEdit ? LABELS[state] : 'View only'}</span>
-        <a className="button" href={`/api/documents/${document.id}/export`} onClick={() => void flush()}>Export .md</a>
-        {document.role === 'owner' && (
-          <>
-            <button className="primary" onClick={() => setSharing(true)}>Share</button>
-            <button onClick={remove}>Delete</button>
-          </>
-        )}
-      </div>
-      {document.role !== 'owner' && (
-        <p className="muted">Shared by {document.ownerName}. You can {canEdit ? 'edit' : 'only view'} this document.</p>
-      )}
-      {failure && <p className="error" role="alert">{failure}</p>}
-      {state === 'error' && (
-        <div className="banner" role="alert">
-          {error} <button onClick={() => void flush()}>Retry</button>
-        </div>
-      )}
-      {state === 'conflict' && (
-        <div className="banner" role="alert">
-          {error}.
-          <button onClick={() => window.location.reload()}>Load theirs (discard mine)</button>
-          <button onClick={() => run(() => overwrite({ title: title.trim() || undefined, content: editor!.getJSON() }))}>
-            Keep mine (overwrite)
+    <main className="editor-page">
+      <div className="editor-bar">
+        <div className="titlebar">
+          <Link href="/" className="button ghost icon" title="All documents" aria-label="All documents"><Icon name="back" /></Link>
+          <input
+            className="title"
+            aria-label="Document title"
+            value={title}
+            maxLength={200}
+            readOnly={!canEdit}
+            onChange={(e) => rename(e.target.value)}
+            onBlur={() => !title.trim() && rename('Untitled document') /* never leave it blank */}
+          />
+          <span className={`status ${canEdit ? state : 'view'}`} role="status">{canEdit ? LABELS[state] : 'View only'}</span>
+          <span className="spacer" />
+          <button className="icon outline-toggle" title="Outline" aria-label="Outline" aria-expanded={outlineOpen} onClick={() => setOutlineOpen(!outlineOpen)}>
+            <Icon name="bullets" />
           </button>
+          <a className="button export" aria-label="Export as Markdown" href={`/api/documents/${document.id}/export`} onClick={() => void flush()}><Icon name="download" /> <span>Export</span></a>
+          {document.role === 'owner' && (
+            <>
+              <button className="icon ghost danger" title="Delete document" aria-label="Delete document" onClick={remove}><Icon name="trash" /></button>
+              <button className="primary share" onClick={() => setSharing(true)}><Icon name="users" /> Share</button>
+            </>
+          )}
         </div>
-      )}
-      {canEdit && editor && <Toolbar editor={editor} />}
-      <div className="sheet">
-        <EditorContent editor={editor} />
+        {canEdit && editor && <Toolbar editor={editor} />}
+      </div>
+
+      <div className="workspace">
+        <nav
+          className={`outline ${outlineOpen ? 'open' : ''}`}
+          aria-label="Document outline"
+          onClick={(e) => (e.target as HTMLElement).closest('button') && setOutlineOpen(false)}
+        >
+          <h2>Outline</h2>
+          {editor && <Outline editor={editor} />}
+        </nav>
+        <div className="column">
+          {document.role !== 'owner' && (
+            <p className="notice">Shared by {document.ownerName}. You can {canEdit ? 'edit' : 'only view'} this document.</p>
+          )}
+          {failure && <p className="banner" role="alert">{failure}</p>}
+          {state === 'error' && (
+            <div className="banner" role="alert">
+              {error} <button onClick={() => void flush()}>Retry</button>
+            </div>
+          )}
+          {state === 'conflict' && (
+            <div className="banner" role="alert">
+              {error}.
+              <button onClick={() => window.location.reload()}>Load theirs (discard mine)</button>
+              <button onClick={() => run(() => overwrite({ title: title.trim() || undefined, content: editor!.getJSON() }))}>
+                Keep mine (overwrite)
+              </button>
+            </div>
+          )}
+          <div className="sheet">
+            <EditorContent editor={editor} />
+          </div>
+          {editor && <WordCount editor={editor} />}
+        </div>
       </div>
       {sharing && <ShareDialog documentId={document.id} onClose={() => setSharing(false)} />}
     </main>

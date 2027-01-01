@@ -12,7 +12,7 @@ export default async function Home() {
   return (
     <>
       <Header user={user} />
-      <Dashboard documents={await listDocuments(user.id)} />
+      <Dashboard documents={await listDocuments(user.id)} name={user.name} />
     </>
   );
 }
