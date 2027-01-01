@@ -9,6 +9,7 @@
 body { margin: 0; font: 14.5px/1.55 var(--font-sans), system-ui, sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
 h1, h2, h3, .brand { font-family: var(--font-display), var(--font-sans), sans-serif; letter-spacing: -.02em; }
 ::selection { background: var(--lime); color: var(--brand); }
+.prose ::selection { background: #0e3b3129; color: inherit; }
 button, .button, input, select { font: inherit; color: inherit; border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; background: var(--surface); }
 button, .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; text-decoration: none; font-weight: 550; transition: background .16s, border-color .16s, box-shadow .16s, transform .16s, color .16s; }
 button:hover:not(:disabled), .button:hover { background: var(--soft); }
@@ -186,6 +187,12 @@ textarea { font: inherit; color: inherit; width: 100%; resize: vertical; padding
 .version { justify-content: start; text-align: left; gap: 0; }
 .preview-text { padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); overflow-wrap: anywhere; outline: none; }
 .preview-text > :first-child { margin-top: 0; }
+.preview-text { font-size: 14px; line-height: 1.6; }
+.preview-text h1 { font-size: 1.45em; }
+.preview-text h2 { font-size: 1.25em; }
+.preview-text h3 { font-size: 1.1em; }
+.preview-text h1, .preview-text h2, .preview-text h3 { line-height: 1.25; margin: 1em 0 .4em; }
+.preview-text li p { margin: 0; }
 
 @media (min-width: 861px) {
   /* Make room for the panel so it never covers the buttons or the text. */
@@ -281,7 +288,7 @@ dialog li { display: flex; justify-content: space-between; align-items: center; 
   .title { flex: none; width: 100%; min-width: 0; max-width: none; height: 24px; padding: 0 4px; border: 0; border-radius: 4px; font-size: 16px; }
   .status { align-self: flex-start; gap: 5px; padding: 0 4px; background: none; font-size: 11px; font-weight: 500; }
   .status::before { width: 6px; height: 6px; }
-  .status.error, .status.conflict { background: none; }
+  .status.view, .status.unsaved, .status.saving, .status.error, .status.conflict { background: none; }
   .spacer, .titlebar .desk { display: none; }
   .presence { gap: 0; }
   .presence li { padding: 0; border: 0; background: none; }
@@ -301,6 +308,7 @@ dialog li { display: flex; justify-content: space-between; align-items: center; 
   .toolbar button { flex: 1 1 0; height: 40px; min-width: 26px; padding: 0; border-radius: 8px; font-size: 13.5px; }
   .toolbar button[aria-pressed='true'] { background: var(--soft); color: var(--brand); box-shadow: inset 0 0 0 1px #0e3b3133; }
   .toolbar i { display: none; }
+  .toolbar button[aria-label='Normal text'] { flex-grow: 1.5; }
 
   body:has(.editor-page) { background: var(--surface); }
   .workspace { padding: 0 0 80px; }
@@ -315,6 +323,8 @@ dialog li { display: flex; justify-content: space-between; align-items: center; 
   .notice { margin: 0; padding: 8px 18px; border-radius: 0; background: var(--soft); color: var(--brand); font-size: 12.5px; }
   .banner { margin: 8px 10px; }
   .outline.open { margin: 8px 10px; }
+  .outline button { min-height: 40px; }
+  textarea { resize: none; }
 
   .panel { top: auto; left: 0; width: 100%; height: 72vh; border: 0; border-radius: 18px 18px 0 0; box-shadow: 0 -16px 40px -16px #0e3b3166; bottom: var(--keyboard, 0px); }
   .panel h2 { font-size: 16px; }
