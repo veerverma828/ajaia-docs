@@ -1,6 +1,7 @@
 'use client';
 import { useEditorState, type Editor } from '@tiptap/react';
 import { useEffect, type ReactNode } from 'react';
+import { splitSelectedLines } from '@/lib/split-lines';
 import { Icon } from './Icon';
 
 export function Toolbar({ editor }: { editor: Editor }) {
@@ -21,6 +22,12 @@ export function Toolbar({ editor }: { editor: Editor }) {
     }),
   });
   const chain = () => editor.chain().focus();
+  // Block styles apply to the selected lines only, even if Shift+Enter joins them to others.
+  const blockChain = () =>
+    chain().command(({ tr }) => {
+      splitSelectedLines(tr);
+      return true;
+    });
 
   // iOS draws the keyboard over fixed elements, so expose its height to CSS.
   useEffect(() => {
@@ -60,13 +67,13 @@ export function Toolbar({ editor }: { editor: Editor }) {
       {button(<em>I</em>, 'Italic (Ctrl+I)', active.italic, () => chain().toggleItalic().run())}
       {button(<u>U</u>, 'Underline (Ctrl+U)', active.underline, () => chain().toggleUnderline().run())}
       <i />
-      {button('Text', 'Normal text', active.paragraph && !active.bullet && !active.ordered, () => chain().setParagraph().run())}
+      {button('Text', 'Normal text', active.paragraph && !active.bullet && !active.ordered, () => blockChain().setParagraph().run())}
       {([1, 2, 3] as const).map((level) =>
-        button(`H${level}`, `Heading ${level}`, active[`h${level}`], () => chain().toggleHeading({ level }).run()),
+        button(`H${level}`, `Heading ${level}`, active[`h${level}`], () => blockChain().toggleHeading({ level }).run()),
       )}
       <i />
-      {button(<Icon name="bullets" />, 'Bulleted list', active.bullet, () => chain().toggleBulletList().run())}
-      {button(<Icon name="numbers" />, 'Numbered list', active.ordered, () => chain().toggleOrderedList().run())}
+      {button(<Icon name="bullets" />, 'Bulleted list', active.bullet, () => blockChain().toggleBulletList().run())}
+      {button(<Icon name="numbers" />, 'Numbered list', active.ordered, () => blockChain().toggleOrderedList().run())}
       <i />
       {button(<Icon name="undo" />, 'Undo (Ctrl+Z)', false, () => chain().undo().run(), !active.canUndo)}
       {button(<Icon name="redo" />, 'Redo (Ctrl+Y)', false, () => chain().redo().run(), !active.canRedo)}
