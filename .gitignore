@@ -1,0 +1,16 @@
+node_modules
+.next
+.data
+.env*
+!.env.example
+.vercel
+next-env.d.ts
+*.tsbuildinfo
+
+.vercel
+.env*
+
+# Private: assignment brief and local tooling
+ASSIGNMENT.md
+.claude
+AGENTS.md
