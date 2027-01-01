@@ -120,35 +120,25 @@ export function DocumentEditor({ document, userId }: { document: DocumentDetail;
               ))}
             </ul>
           )}
-          <button className="icon outline-toggle desk" title="Outline" aria-label="Outline" aria-expanded={outlineOpen} onClick={() => setOutlineOpen(!outlineOpen)}>
+          <button className="icon ghost outline-toggle desk" title="Outline" aria-label="Outline" aria-expanded={outlineOpen} onClick={() => setOutlineOpen(!outlineOpen)}>
             <Icon name="bullets" />
           </button>
-          <button className="icon desk" title="Comments" aria-label="Comments" aria-pressed={panel === 'comments'} onClick={() => setPanel(panel === 'comments' ? null : 'comments')}>
+          <button className="icon ghost desk" title="Comments" aria-label="Comments" aria-pressed={panel === 'comments'} onClick={() => setPanel(panel === 'comments' ? null : 'comments')}>
             <Icon name="comment" />
           </button>
-          <button className="icon desk" title="Version history" aria-label="Version history" aria-pressed={panel === 'history'} onClick={() => setPanel(panel === 'history' ? null : 'history')}>
+          <button className="icon ghost desk" title="Version history" aria-label="Version history" aria-pressed={panel === 'history'} onClick={() => setPanel(panel === 'history' ? null : 'history')}>
             <Icon name="history" />
           </button>
-          <details className="menu desk">
-            <summary className="button" aria-label="Export"><Icon name="download" /> <span>Export</span></summary>
-            <div onClick={(e) => e.currentTarget.parentElement!.removeAttribute('open')}>
-              <a href={`/api/documents/${document.id}/export`} onClick={() => void flush()}>Markdown (.md)</a>
-              <button onClick={() => window.print()}>PDF (print)</button>
-            </div>
-          </details>
           {document.role === 'owner' && (
-            <>
-              <button className="icon ghost danger desk" title="Delete document" aria-label="Delete document" onClick={remove}><Icon name="trash" /></button>
-              <button className="primary share" aria-label="Share" onClick={() => setSharing(true)}><Icon name="users" /> <span>Share</span></button>
-            </>
+            <button className="primary share" aria-label="Share" onClick={() => setSharing(true)}><Icon name="users" /> <span>Share</span></button>
           )}
-          {/* Phones: everything else lives behind one button. */}
+          {/* Occasional actions. On phones it also holds the panel buttons. */}
           <details className="menu more">
             <summary className="button ghost icon" aria-label="More actions"><Icon name="more" /></summary>
             <div onClick={(e) => e.currentTarget.parentElement!.removeAttribute('open')}>
-              <button onClick={() => setOutlineOpen(!outlineOpen)}><Icon name="bullets" /> Outline</button>
-              <button onClick={() => setPanel('comments')}><Icon name="comment" /> Comments</button>
-              <button onClick={() => setPanel('history')}><Icon name="history" /> Version history</button>
+              <button className="phone" onClick={() => setOutlineOpen(!outlineOpen)}><Icon name="bullets" /> Outline</button>
+              <button className="phone" onClick={() => setPanel('comments')}><Icon name="comment" /> Comments</button>
+              <button className="phone" onClick={() => setPanel('history')}><Icon name="history" /> Version history</button>
               <a href={`/api/documents/${document.id}/export`} onClick={() => void flush()}><Icon name="download" /> Download Markdown</a>
               <button onClick={() => window.print()}><Icon name="doc" /> Save as PDF</button>
               {document.role === 'owner' && (

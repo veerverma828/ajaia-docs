@@ -20,7 +20,7 @@ export function Outline({ editor }: { editor: Editor }) {
   const jumpTo = (pos: number) =>
     (editor.view.nodeDOM(pos) as HTMLElement | null)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-  if (!headings.length) return <p className="muted">Add headings to navigate your document.</p>;
+  if (!headings.length) return <p className="muted">Headings you add will appear here.</p>;
   return headings.map((h) => (
     <button key={h.pos} className={`level-${h.level}`} onClick={() => jumpTo(h.pos)}>
       {h.text}

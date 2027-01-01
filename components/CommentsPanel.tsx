@@ -56,14 +56,14 @@ export function CommentsPanel({ documentId, editor, userId, role, onClose }: Pro
         >
           {selected ? <blockquote>{selected}</blockquote> : <p className="muted small">Select text in the document to quote it.</p>}
           <textarea required maxLength={2000} rows={3} placeholder="Add a comment" aria-label="Comment" value={text} onChange={(e) => setText(e.target.value)} />
-          <button className="primary" disabled={busy}>Comment</button>
+          <button className="primary send" disabled={busy || !text.trim()}>Comment</button>
         </form>
       ) : (
         <p className="muted small">You can read comments. Editors and the owner can add them.</p>
       )}
       {error && <p className="error" role="alert">{error}</p>}
       {comments === null && !error && <p className="muted">Loading…</p>}
-      {comments?.length === 0 && <p className="muted">No comments yet.</p>}
+      {comments?.length === 0 && <p className="quiet">No comments yet.<br />Start the conversation.</p>}
       {comments?.map((comment) => (
         <article key={comment.id} className={comment.resolved ? 'entry resolved' : 'entry'}>
           <div className="entry-head">

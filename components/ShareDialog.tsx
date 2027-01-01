@@ -2,6 +2,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Share } from '@/lib/documents';
 import { api } from './api';
+import { Avatar } from './Avatar';
+
+const DEMO = ['alice@example.com', 'bob@example.com', 'carol@example.com'];
 
 export function ShareDialog({ documentId, onClose }: { documentId: string; onClose: () => void }) {
   const url = `/api/documents/${documentId}/shares`;
@@ -45,15 +48,26 @@ export function ShareDialog({ documentId, onClose }: { documentId: string; onClo
         </select>
         <button className="primary">Share</button>
       </form>
-      <p className="muted">Test users: alice@example.com, bob@example.com, carol@example.com</p>
+      <div className="suggest">
+        <span className="muted">Demo accounts</span>
+        {DEMO.map((demo) => (
+          <button key={demo} type="button" onClick={() => setEmail(demo)}>{demo.split('@')[0]}</button>
+        ))}
+      </div>
       {error && <p className="error" role="alert">{error}</p>}
       {message && <p className="success" role="status">{message}</p>}
       <ul>
         {shares.length === 0 && <li className="muted">Only you have access.</li>}
         {shares.map((share) => (
           <li key={share.userId}>
-            <span>{share.name} · {share.role === 'editor' ? 'can edit' : 'can view'}</span>
-            <button onClick={() => change('DELETE', { userId: share.userId }, `Removed ${share.name}`)}>Remove</button>
+            <span className="member">
+              <Avatar name={share.name} />
+              <span>
+                <strong>{share.name}</strong>
+                <small className="muted">{share.role === 'editor' ? 'Can edit' : 'Can view'}</small>
+              </span>
+            </span>
+            <button className="ghost danger" onClick={() => change('DELETE', { userId: share.userId }, `Removed ${share.name}`)}>Remove</button>
           </li>
         ))}
       </ul>

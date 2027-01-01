@@ -137,7 +137,7 @@ export function Dashboard({ documents, name }: { documents: DocumentSummary[]; n
             {visible.map((doc) => (
               <li key={doc.id}>
                 <Link href={`/docs/${doc.id}`} className="tile">
-                  <div className="thumb">{doc.preview || <span className="muted">Empty document</span>}</div>
+                  <div className="thumb"><div className="page">{doc.preview || <span className="muted">Empty document</span>}</div></div>
                   <div className="meta">
                     <strong>{doc.title}</strong>
                     <span>
