@@ -7,6 +7,7 @@
 | Setup and run instructions, test accounts, limitations, next steps | `README.md` |
 | Architecture note | `ARCHITECTURE.md` |
 | AI workflow note | `AI_WORKFLOW.md` |
+| Source repository | https://github.com/veerverma828/ajaia-docs |
 | Live product URL | https://ajaia-docs-pi-one-36.vercel.app |
 | Walkthrough video link | `VIDEO.txt` |
 
