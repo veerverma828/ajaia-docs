@@ -35,6 +35,19 @@ describe('history, comments and presence', () => {
     expect((await getVersion('alice', id, (await listVersions('alice', id))[0].id)).content).toEqual(paragraph('third'));
   });
 
+  it('keeps one copy per minute for one writer and rejects bad version ids', async () => {
+    const own = (await createDocument('alice', 'Draft', paragraph('one'))).id;
+    await updateDocument('alice', own, { content: paragraph('two'), version: 1 });
+    await updateDocument('alice', own, { content: paragraph('three'), version: 2 });
+    const [only, ...rest] = await listVersions('alice', own);
+    expect(rest).toEqual([]);
+    expect((await getVersion('alice', own, only.id)).content).toEqual(paragraph('one'));
+
+    await expect(getVersion('alice', id, only.id)).rejects.toMatchObject({ status: 404 });
+    await expect(getVersion('alice', own, '99999999999')).rejects.toMatchObject({ status: 404 });
+    await expect(listVersions('bob', own)).rejects.toMatchObject({ status: 404 });
+  });
+
   it('lets editors comment, viewers only read, and protects other people’s comments', async () => {
     await addComment('bob', id, 'Looks good', 'first');
     const [comment] = await listComments('carol', id);

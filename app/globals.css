@@ -477,5 +477,8 @@ button.ghost.danger:hover:not(:disabled) { background: #fdecea; }
   body { background: #fff; }
   .workspace { display: block; padding: 0; }
   .sheet { border: 0; box-shadow: none; }
-  .prose { min-height: 0; padding: 0; }
+  /* The margin lives on the text, repeated on every page, so "Margins: None" cannot remove it. */
+  .prose { min-height: 0; padding: 18mm; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .prose h1, .prose h2, .prose h3 { break-after: avoid; }
 }
+@page { margin: 0; }

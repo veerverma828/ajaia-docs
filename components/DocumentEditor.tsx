@@ -35,7 +35,7 @@ export function DocumentEditor({ document, userId }: { document: DocumentDetail;
   const closePanel = useCallback(() => setPanel(null), []);
   const lastTyped = useRef(0);
   const others = usePresence(document.id, () => Date.now() - lastTyped.current < 10000);
-  const { state, error, change, flush, overwrite, adopt } = useAutosave(document.id, document.version);
+  const { state, error, change, flush, hasUnsaved, overwrite, adopt } = useAutosave(document.id, document.version);
 
   const editor = useEditor({
     extensions,
@@ -187,7 +187,7 @@ export function DocumentEditor({ document, userId }: { document: DocumentDetail;
       {panel === 'comments' && editor && (
         <CommentsPanel documentId={document.id} editor={editor} userId={userId} role={document.role} onClose={closePanel} />
       )}
-      {panel === 'history' && <HistoryPanel documentId={document.id} canRestore={canEdit} flush={flush} onClose={closePanel} />}
+      {panel === 'history' && <HistoryPanel documentId={document.id} canRestore={canEdit} flush={flush} hasUnsaved={hasUnsaved} onClose={closePanel} />}
       {sharing && <ShareDialog documentId={document.id} ownerId={userId} onClose={() => setSharing(false)} />}
     </main>
   );

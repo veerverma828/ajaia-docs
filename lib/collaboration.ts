@@ -27,7 +27,7 @@ async function requireEditor(userId: string, documentId: string) {
 
 const number = (value: unknown) => {
   const id = Number(value);
-  if (!Number.isInteger(id) || id < 1) throw new AppError(404, 'Not found');
+  if (!Number.isInteger(id) || id < 1 || id > 2_147_483_647) throw new AppError(404, 'Not found');
   return id;
 };
 

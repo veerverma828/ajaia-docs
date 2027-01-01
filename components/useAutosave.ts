@@ -55,6 +55,9 @@ export function useAutosave(documentId: string, initialVersion: number) {
     return running.current;
   }, [url]);
 
+  /** True while something typed here has not reached the server. */
+  const hasUnsaved = useCallback(() => dirty(), []);
+
   const change = useCallback(
     (changes: Changes) => {
       Object.assign(pending.current, changes);
@@ -104,5 +107,5 @@ export function useAutosave(documentId: string, initialVersion: number) {
     };
   }, [flush]);
 
-  return { state, error, change, flush, overwrite, adopt };
+  return { state, error, change, flush, hasUnsaved, overwrite, adopt };
 }

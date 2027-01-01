@@ -7,14 +7,14 @@ import { api } from './api';
 import { SidePanel } from './SidePanel';
 import { when } from './time';
 
-type Props = { documentId: string; canRestore: boolean; flush: () => Promise<void>; onClose: () => void };
+type Props = { documentId: string; canRestore: boolean; flush: () => Promise<void>; hasUnsaved: () => boolean; onClose: () => void };
 
 function Preview({ version }: { version: Version }) {
   const editor = useEditor({ extensions, content: version.content, editable: false, immediatelyRender: false, editorProps: { attributes: { class: 'preview-text' } } });
   return <EditorContent editor={editor} />;
 }
 
-export function HistoryPanel({ documentId, canRestore, flush, onClose }: Props) {
+export function HistoryPanel({ documentId, canRestore, flush, hasUnsaved, onClose }: Props) {
   const url = `/api/documents/${documentId}/versions`;
   const [versions, setVersions] = useState<VersionSummary[] | null>(null);
   const [preview, setPreview] = useState<Version | null>(null);
@@ -22,10 +22,15 @@ export function HistoryPanel({ documentId, canRestore, flush, onClose }: Props) 
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    // Save pending typing first so history is up to date.
-    flush()
-      .then(() => api<VersionSummary[]>(url))
-      .then(setVersions, (e) => setError(e.message));
+    let open = true;
+    const load = () => api<VersionSummary[]>(url).then((list) => open && setVersions(list));
+    // Save pending typing first so history is up to date, then keep the list current.
+    flush().then(load).catch((e) => open && setError(e.message));
+    const timer = setInterval(() => load().catch(() => {}), 5000);
+    return () => {
+      open = false;
+      clearInterval(timer);
+    };
   }, [url, flush]);
 
   async function show(id: number) {
@@ -40,8 +45,11 @@ export function HistoryPanel({ documentId, canRestore, flush, onClose }: Props) 
   async function restore(version: Version) {
     if (!window.confirm(`Restore the version from ${when(version.savedAt)}? The current text is kept in history.`)) return;
     setBusy(true);
+    setError('');
     try {
       await flush();
+      // Restoring reloads the page, which would throw away anything still unsaved.
+      if (hasUnsaved()) throw new Error('Your latest changes are not saved yet. Fix that first, then restore.');
       await api(url, { method: 'POST', body: JSON.stringify({ versionId: version.id }) });
       window.location.reload();
     } catch (e) {
