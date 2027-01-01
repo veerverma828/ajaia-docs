@@ -188,7 +188,7 @@ export function DocumentEditor({ document, userId }: { document: DocumentDetail;
         <CommentsPanel documentId={document.id} editor={editor} userId={userId} role={document.role} onClose={closePanel} />
       )}
       {panel === 'history' && <HistoryPanel documentId={document.id} canRestore={canEdit} flush={flush} onClose={closePanel} />}
-      {sharing && <ShareDialog documentId={document.id} onClose={() => setSharing(false)} />}
+      {sharing && <ShareDialog documentId={document.id} ownerId={userId} onClose={() => setSharing(false)} />}
     </main>
   );
 }

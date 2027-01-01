@@ -19,7 +19,7 @@ There is no password. Pick a test user on the first screen.
 1. Sign in as Alice, open the sample, format some text. The status shows **Saved**.
 2. Click **Share**, add `carol@example.com` with **Can view**.
 3. **Switch user** to Carol. The document is under **Shared with me** and is read-only.
-4. Back on the dashboard, use **Import file** with a `.txt`, `.md` or `.docx` file.
+4. Back on the dashboard, use **Import a file** with a `.txt`, `.md` or `.docx` file.
 
 ## What works
 

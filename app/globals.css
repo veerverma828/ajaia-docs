@@ -153,6 +153,7 @@ li:hover .tile-delete, .tile-delete:focus-visible { opacity: 1; }
 .count { text-align: right; font-size: 12px; }
 .notice { margin: 0 0 12px; padding: 8px 14px; border-radius: 8px; background: var(--soft); color: var(--brand); font-size: 13px; }
 .banner { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 14px; padding: 11px 16px; color: #8f1d14; background: #fdecea; border: 1px solid #f4c7c2; border-radius: var(--radius); }
+.banner button { padding: 5px 12px; font-size: 13px; }
 .prose { min-height: 1121px; padding: clamp(24px, 8vw, 96px); outline: none; overflow-wrap: anywhere; font-size: 16px; line-height: 1.7; }
 .prose p { margin: 0 0 .75em; }
 .prose h1, .prose h2, .prose h3 { line-height: 1.2; margin: 1.1em 0 .45em; scroll-margin-top: 210px; }
@@ -178,10 +179,22 @@ li:hover .tile-delete, .tile-delete:focus-visible { opacity: 1; }
 
 /* Presence, export menu, side panel */
 button[aria-pressed='true'].icon { background: var(--brand); color: var(--tint); }
-.presence { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; }
-.presence li { display: flex; align-items: center; gap: 6px; padding: 2px 10px 2px 2px; border: 1px solid var(--line); border-radius: 30px; font-size: 12px; font-weight: 600; }
-.presence li.typing { border-color: var(--brand); background: var(--soft); }
-.presence .avatar { width: 26px; height: 26px; font-size: 10px; }
+/* Other people: overlapping avatars, ringed while typing. Names are in the tooltip. */
+.presence { display: flex; align-items: center; list-style: none; margin: 0; padding: 0 4px; }
+.presence li { display: flex; align-items: center; gap: 7px; }
+.presence li + li { margin-left: -6px; }
+.presence .avatar { width: 30px; height: 30px; font-size: 10.5px; border: 2px solid var(--surface); }
+.presence li.typing .avatar { box-shadow: 0 0 0 2px var(--brand); }
+.presence li > span:not(.avatar) { display: none; }
+/* Very wide screens have room to spell it out. */
+@media (min-width: 1600px) {
+  body:not(:has(.panel)) .presence { gap: 6px; }
+  body:not(:has(.panel)) .presence li { padding: 2px 11px 2px 2px; border: 1px solid var(--line); border-radius: 30px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  body:not(:has(.panel)) .presence li + li { margin-left: 0; }
+  body:not(:has(.panel)) .presence li.typing { border-color: var(--brand); background: var(--soft); }
+  body:not(:has(.panel)) .presence li.typing .avatar { box-shadow: none; }
+  body:not(:has(.panel)) .presence li > span:not(.avatar) { display: inline; }
+}
 .menu { position: relative; }
 .menu summary { list-style: none; }
 .menu summary::-webkit-details-marker { display: none; }
@@ -215,6 +228,7 @@ textarea { font: inherit; color: inherit; width: 100%; resize: vertical; padding
 .preview-text h3 { font-size: 1.1em; }
 .preview-text h1, .preview-text h2, .preview-text h3 { line-height: 1.25; margin: 1em 0 .4em; }
 .preview-text li p { margin: 0; }
+.preview-text > p:only-child:has(> br:only-child)::before { content: 'This version was empty.'; color: var(--muted); }
 
 @media (min-width: 861px) {
   /* Make room for the panel so it never covers the buttons or the text. */
@@ -368,11 +382,6 @@ dialog li { display: flex; justify-content: space-between; align-items: center; 
   .heading .title { padding: 0 4px; }
   .heading .status { gap: 5px; padding: 0 4px; font-size: 11px; }
   .spacer, .titlebar .desk { display: none; }
-  .presence { gap: 0; }
-  .presence li { padding: 0; border: 0; background: none; }
-  .presence li + li { margin-left: -8px; }
-  .presence li.typing .avatar { box-shadow: 0 0 0 2px var(--brand); }
-  .presence span:not(.avatar) { display: none; }
   .titlebar .share { order: 0; width: 38px; height: 38px; margin: 0; padding: 0; border-radius: 10px; }
   .more > div > * { height: 44px; }
   .more > div > .phone { display: flex; }
@@ -446,6 +455,20 @@ button.ghost.danger:hover:not(:disabled) { background: #fdecea; }
   /* The word count stays in view however long the page is. */
   .count { position: fixed; right: 20px; bottom: 16px; z-index: 3; margin: 0; padding: 4px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); }
   body:has(.panel) .count { right: 380px; }
+}
+
+/* Small laptops and tablets with a side panel open: keep the header to two rows. */
+@media (min-width: 861px) and (max-width: 1199px) {
+  body:has(.panel) .titlebar { flex-wrap: nowrap; }
+  body:has(.panel) .heading { flex: 1 1 0; min-width: 0; }
+  body:has(.panel) .titlebar .share { flex: none; width: 38px; margin: 0; padding: 0; }
+  body:has(.panel) .share span, body:has(.panel) .titlebar .outline-toggle { display: none; }
+  body:has(.panel) .panel { width: 300px; }
+  body:has(.panel) .editor-bar, body:has(.panel) .workspace { margin-right: 300px; }
+  body:has(.panel) .count { right: 320px; }
+  body:has(.panel) .toolbar { max-width: calc(100% - 8px); gap: 1px; padding-inline: 2px; }
+  body:has(.panel) .toolbar button { min-width: 30px; padding: 0 6px; }
+  body:has(.panel) .toolbar i { margin: 0 3px; }
 }
 
 /* PDF export: print only the document. */

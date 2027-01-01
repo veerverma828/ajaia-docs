@@ -6,7 +6,7 @@ import { Avatar } from './Avatar';
 
 const DEMO = ['alice@example.com', 'bob@example.com', 'carol@example.com'];
 
-export function ShareDialog({ documentId, onClose }: { documentId: string; onClose: () => void }) {
+export function ShareDialog({ documentId, ownerId, onClose }: { documentId: string; ownerId: string; onClose: () => void }) {
   const url = `/api/documents/${documentId}/shares`;
   const [shares, setShares] = useState<Share[]>([]);
   const [email, setEmail] = useState('');
@@ -41,7 +41,7 @@ export function ShareDialog({ documentId, onClose }: { documentId: string; onClo
           void change('POST', { email, role }, `Shared with ${email.trim()}`);
         }}
       >
-        <input type="email" required placeholder="bob@example.com" aria-label="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <input type="email" required placeholder="name@example.com" aria-label="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
         <select aria-label="Role" value={role} onChange={(e) => setRole(e.target.value as Share['role'])}>
           <option value="editor">Can edit</option>
           <option value="viewer">Can view</option>
@@ -50,7 +50,7 @@ export function ShareDialog({ documentId, onClose }: { documentId: string; onClo
       </form>
       <div className="suggest">
         <span className="muted">Demo accounts</span>
-        {DEMO.map((demo) => (
+        {DEMO.filter((demo) => !demo.startsWith(`${ownerId}@`)).map((demo) => (
           <button key={demo} type="button" onClick={() => setEmail(demo)}>{demo.split('@')[0]}</button>
         ))}
       </div>

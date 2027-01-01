@@ -63,7 +63,7 @@ export function CommentsPanel({ documentId, editor, userId, role, onClose }: Pro
       )}
       {error && <p className="error" role="alert">{error}</p>}
       {comments === null && !error && <p className="muted">Loading…</p>}
-      {comments?.length === 0 && <p className="quiet">No comments yet.<br />Start the conversation.</p>}
+      {comments?.length === 0 && <p className="quiet">No comments yet.{canComment && <><br />Start the conversation.</>}</p>}
       {comments?.map((comment) => (
         <article key={comment.id} className={comment.resolved ? 'entry resolved' : 'entry'}>
           <div className="entry-head">
